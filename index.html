@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Gestor Pro Bet | Múltiplas Bancas + EV + Gráfico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #05070A; font-family: 'Inter', sans-serif; color: #EFF3F8; padding: 24px 20px; }
+    .pro-container { max-width: 1600px; margin: 0 auto; }
+    .glass-panel { background: rgba(10, 14, 23, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 28px; box-shadow: 0 25px 40px -15px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(0, 212, 255, 0.1); }
+    .header-pro { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 32px; gap: 20px; }
+    .branding { display: flex; align-items: center; gap: 18px; }
+    .neon-logo { width: 54px; height: 54px; background: linear-gradient(135deg, #00D4FF, #0066FF); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 26px; box-shadow: 0 0 18px rgba(0, 212, 255, 0.5); color: #010a12; }
+    .title h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.5px; }
+    .title span { color: #00D4FF; }
+    .badge-vip { background: rgba(0, 212, 255, 0.2); border-radius: 40px; padding: 4px 12px; font-size: 0.7rem; font-weight: 600; margin-left: 12px; }
+    .badge-pending-count { background: #FFC107; color: #1a1a2e; border-radius: 40px; padding: 2px 10px; font-size: 0.7rem; font-weight: 800; margin-left: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .kpi-tile { background: #0C111C; border-radius: 24px; padding: 20px 22px; border-left: 4px solid #00D4FF; }
+    .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; color: #7B8AAD; margin-bottom: 8px; }
+    .kpi-number { font-size: 2rem; font-weight: 800; }
+    .trend-up { color: #1CFF9E; }
+    .trend-down { color: #FF5C7A; }
+    .dashboard-layout { display: grid; grid-template-columns: 420px 1fr; gap: 28px; }
+    .side-card { background: #0B101A; border-radius: 28px; padding: 24px; margin-bottom: 28px; border: 1px solid #1E2A3A; }
+    .card-header { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .card-sub { font-size: 0.75rem; color: #7A89B0; margin-bottom: 22px; border-left: 3px solid #00D4FF; padding-left: 12px; }
+    .input-modern, .select-modern { width: 100%; background: #060A12; border: 1px solid #253041; border-radius: 18px; padding: 12px 16px; color: white; font-size: 0.9rem; transition: 0.2s; }
+    .input-modern:focus, .select-modern:focus { outline: none; border-color: #00D4FF; box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2); }
+    .tabs-calc { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #253041; padding-bottom: 12px; }
+    .tab-btn { background: transparent; border: none; padding: 8px 16px; color: #7A89B0; cursor: pointer; border-radius: 12px; font-weight: 600; transition: 0.2s; }
+    .tab-btn.active { background: #00D4FF20; color: #00D4FF; border: 1px solid #00D4FF; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .calc-result { background: #07111F; border-radius: 20px; padding: 16px; margin-top: 16px; text-align: center; border: 1px solid #00D4FF30; }
+    .calc-value { font-size: 1.5rem; font-weight: 800; color: #00D4FF; }
+    .btn-cyan { width: 100%; background: linear-gradient(95deg, #00D4FF, #0080FF); border: none; border-radius: 32px; padding: 12px; font-weight: 700; color: #031018; cursor: pointer; transition: 0.2s; margin-top: 8px; }
+    .btn-cyan:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px #00D4FF80; }
+    .btn-outline { background: transparent; border: 1px solid #2B3B52; border-radius: 32px; padding: 10px; color: #CCDEFF; cursor: pointer; transition: 0.2s; }
+    .btn-outline:hover { background: #2B3B5220; border-color: #00D4FF; }
+    .bank-edit { display: flex; gap: 10px; margin-top: 12px; }
+    .bank-edit input { flex: 1; background: #060A12; border: 1px solid #253041; border-radius: 18px; padding: 10px 12px; color: white; }
+    .table-wrapper { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    .data-table th { text-align: left; padding: 16px 14px; background: #0A0F19; color: #98A9D0; font-size: 0.75rem; font-weight: 600; cursor: pointer; user-select: none; }
+    .data-table th:hover { background: #1A2533; }
+    .data-table td { padding: 16px 14px; border-bottom: 1px solid #1A2332; font-size: 0.85rem; }
+    .badge-status { display: inline-flex; align-items: center; gap: 6px; background: #1E293B; padding: 5px 12px; border-radius: 40px; font-size: 0.7rem; font-weight: 600; }
+    .green-badge { background: #16442F; color: #1CFF9E; }
+    .red-badge { background: #3E1E2A; color: #FF5C7A; }
+    .pending-badge { background: #2C2B1A; color: #FFC107; }
+    .action-buttons { display: flex; gap: 8px; }
+    .icon-btn { background: transparent; border: 1px solid #334155; border-radius: 32px; width: 34px; height: 34px; cursor: pointer; transition: 0.2s; color: #BDD4FF; }
+    .icon-win:hover:not(:disabled) { background: #1CFF9E; color: #000; border-color: #1CFF9E; }
+    .icon-loss:hover:not(:disabled) { background: #FF5C7A; color: white; border-color: #FF5C7A; }
+    .icon-edit:hover { background: #FFB347; color: #000; border-color: #FFB347; }
+    .icon-trash:hover { background: #ff333350; border-color: #ff5c7a; color: #ff9eae; }
+    .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .filter-bar { display: flex; gap: 12px; margin-bottom: 18px; align-items: center; flex-wrap: wrap; }
+    .select-sm { background: #0F1622; border: 1px solid #2E3A4A; border-radius: 40px; padding: 8px 18px; color: white; cursor: pointer; }
+    .toast-notify { position: fixed; bottom: 30px; right: 30px; background: #00D4FF; color: #031018; padding: 12px 24px; border-radius: 50px; font-weight: 600; z-index: 1000; animation: slideIn 0.3s ease; box-shadow: 0 5px 20px rgba(0,212,255,0.3); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 2000; visibility: hidden; opacity: 0; transition: 0.2s; }
+    .modal-overlay.active { visibility: visible; opacity: 1; }
+    .modal-content { background: #0B101A; border-radius: 32px; padding: 28px; max-width: 500px; width: 90%; border: 1px solid #00D4FF; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-header h3 { font-size: 1.5rem; font-weight: 700; color: #00D4FF; }
+    .close-modal { background: none; border: none; font-size: 28px; cursor: pointer; color: #8CA0C0; }
+    .bank-selector { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #0C111C; padding: 8px 16px; border-radius: 60px; }
+    .bank-dropdown { background: #060A12; border: 1px solid #2E3A4A; border-radius: 40px; padding: 8px 16px; color: white; font-weight: 600; }
+    .chart-container { background: #0C111C; border-radius: 28px; padding: 20px; margin-bottom: 28px; border: 1px solid #1E2A3A; }
+    .date-filter { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .date-filter input { background: #060A12; border: 1px solid #2E3A4A; border-radius: 40px; padding: 8px 14px; color: white; }
+    .spec-field { margin-top: 12px; animation: fadeIn 0.2s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 980px) { .dashboard-layout { grid-template-columns: 1fr; } body { padding: 16px; } }
+  </style>
+</head>
+<body>
+<div class="pro-container">
+  <div class="header-pro">
+    <div class="branding">
+      <div class="neon-logo">GP</div>
+      <div class="title">
+        <h1>Gestor <span>Pro Bet</span> <span class="badge-vip">v4.1</span></h1>
+        <div style="font-size: 0.7rem;">EV · Gráfico · Mercados Avançados</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="bank-selector" style="margin-right: auto;">
+        <i class="fas fa-university"></i>
+        <select id="bankSelector" class="bank-dropdown"></select>
+        <button id="addNewBankBtn" class="btn-outline" style="margin:0; padding:6px 14px;"><i class="fas fa-plus"></i> Nova</button>
+      </div>
+      <button id="backupExportBtn" class="btn-outline"><i class="fas fa-download"></i> Backup</button>
+      <button id="backupImportBtn" class="btn-outline"><i class="fas fa-upload"></i> Restaurar</button>
+      <input type="file" id="importFileInput" style="display:none" accept=".json">
+      <select id="strategyFilter" class="select-sm"><option value="TODAS">📊 Estratégia</option></select>
+      <select id="marketFilter" class="select-sm"><option value="TODOS">🎯 Mercado</option></select>
+      <button id="exportDataBtn" class="btn-outline" style="width:auto;"><i class="fas fa-download"></i> CSV</button>
+      <button id="resetAllBtn" class="btn-outline" style="background:#2A1A1F; border-color:#FF5C7A;"><i class="fas fa-trash"></i> Reset</button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-tile"><div class="kpi-label"><i class="fas fa-wallet"></i> SALDO ATUAL</div><div class="kpi-number" id="kpiBalance">R$ 10.000</div>
+      <div class="bank-edit"><input type="number" id="editBankInput" placeholder="Nova banca" step="100"><button id="updateBankBtn" class="btn-outline" style="margin:0;">Atualizar</button></div>
+    </div>
+    <div class="kpi-tile"><div class="kpi-label"><i class="fas fa-chart-line"></i> LUCRO TOTAL</div><div class="kpi-number" id="kpiProfit">R$ 0,00</div></div>
+    <div class="kpi-tile"><div class="kpi-label"><i class="fas fa-percent"></i> ROI %</div><div class="kpi-number" id="kpiROI">0%</div></div>
+    <div class="kpi-tile"><div class="kpi-label"><i class="fas fa-trophy"></i> WIN RATE %</div><div class="kpi-number" id="kpiWinrate">0%</div></div>
+  </div>
+
+  <div class="chart-container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><span class="card-header"><i class="fas fa-chart-simple"></i> Evolução da Banca</span><span id="pendingNotifyBadge" style="background:#FFC107; padding:4px 12px; border-radius:30px; font-size:0.7rem;"></span></div>
+    <canvas id="bankChart" height="120" style="max-height: 280px; width:100%"></canvas>
+  </div>
+
+  <div class="dashboard-layout">
+    <div>
+      <div class="side-card">
+        <div class="card-header"><i class="fas fa-plus-circle"></i> Nova Operação + EV</div>
+        <div class="card-sub">Registre aposta com valor esperado</div>
+        <select id="sportField" class="select-modern" style="margin-bottom:14px;">
+          <option value="Futebol">⚽ Futebol</option>
+          <option value="Basquete">🏀 Basquete</option>
+          <option value="Tênis">🎾 Tênis</option>
+        </select>
+        <input type="text" id="eventField" class="input-modern" style="margin-bottom:14px;" placeholder="Evento (ex: Flamengo x Corinthians)">
+        <select id="marketField" class="select-modern" style="margin-bottom:14px;"></select>
+        <div id="extraMarketContainer" style="display: none;" class="spec-field">
+          <label style="font-size: 0.75rem; color: #00D4FF;"><i class="fas fa-pen-alt"></i> Especificação (Cartões/Chutes)</label>
+          <input type="text" id="marketSpecInput" class="input-modern" placeholder="Ex: Over 5.5 | Under 8.5 | Mais de 4.5" style="margin-top: 6px;">
+          <small style="color: #8ba0ca; display: block; margin-top: 4px;">Digite a linha desejada (ex: Over 6.5, Under 4.5)</small>
+        </div>
+        <select id="strategyField" class="select-modern" style="margin-bottom:14px;"><option value="">Estratégia</option><option value="Própria">🎯 Própria</option><option value="Grupo VIP">👑 Grupo VIP</option><option value="Bot Automático">🤖 Bot Automático</option><option value="Tipster Profissional">📊 Tipster</option><option value="Value Betting">💰 Value Betting</option></select>
+        <input type="number" step="0.01" id="oddField" class="input-modern" style="margin-bottom:14px;" placeholder="Odd Decimal">
+        <input type="number" id="stakeField" class="input-modern" style="margin-bottom:14px;" placeholder="Stake R$">
+        <input type="number" id="probField" class="input-modern" style="margin-bottom:14px;" placeholder="% estimada (0-100) - para EV" step="1">
+        <button id="saveBetAction" class="btn-cyan"><i class="fas fa-save"></i> Registrar Aposta</button>
+      </div>
+      <div class="side-card">
+        <div class="card-header"><i class="fas fa-calculator"></i> Calculadora</div>
+        <div class="tabs-calc"><button class="tab-btn active" data-tab="stake">📊 Stake %</button><button class="tab-btn" data-tab="unidade">💎 Unidades</button></div>
+        <div class="tab-content active" id="tab-stake">
+          <div style="margin-bottom:14px;"><label style="font-size:0.75rem;">Percentual da Banca (%)</label><input type="number" id="stakePercent" class="input-modern" value="2"></div>
+          <div style="margin-bottom:14px;"><label style="font-size:0.75rem;">Odd</label><input type="number" id="stakeOdd" class="input-modern"></div>
+          <button id="calcStakeBtn" class="btn-cyan">Calcular</button>
+          <div class="calc-result"><div>STAKE</div><div class="calc-value" id="stakeResult">R$ 0,00</div><div id="stakeDetail"></div></div>
+        </div>
+        <div class="tab-content" id="tab-unidade">
+          <div><label>Valor Unidade (R$)</label><input type="number" id="unidadeValue" class="input-modern"></div>
+          <div><label>Quantidade</label><input type="number" id="unidadeQtde" class="input-modern"></div>
+          <button id="calcUnidadeBtn" class="btn-cyan">Calcular</button>
+          <div class="calc-result"><div>TOTAL</div><div class="calc-value" id="unidadeResult">R$ 0,00</div></div>
+        </div>
+        <button id="openDutchModalBtn" class="btn-outline" style="margin-top:20px;"><i class="fas fa-chart-pie"></i> Dutcher (Arbitragem)</button>
+      </div>
+    </div>
+
+    <div class="glass-panel" style="padding: 0; overflow: hidden;">
+      <div style="padding: 22px 24px 0 24px;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;"><span class="card-header"><i class="fas fa-list-ul"></i> Book de Apostas</span>
+          <div class="date-filter">
+            <input type="date" id="startDateFilter" placeholder="Início"><input type="date" id="endDateFilter" placeholder="Fim">
+            <button id="clearDateFilter" class="btn-outline" style="padding:6px 12px;">Limpar</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="sortableTable">
+          <thead><th data-sort="date">📅 Data ↓</th><th data-sort="sport">Esporte</th><th data-sort="event">Evento</th><th data-sort="market">Mercado</th><th data-sort="strategy">Estratégia</th><th data-sort="odd">Odd</th><th data-sort="stake">Stake</th><th>EV</th><th>Status</th><th>P&L</th><th>Ações</th></tr></thead>
+          <tbody id="betsTableDynamic"></tbody>
+        </table>
+      </div>
+      <div style="padding: 12px 24px 20px; font-size:0.7rem; color:#5E7399; text-align:right;" id="totalInfoFooter"></div>
+    </div>
+  </div>
+</div>
+
+<div id="dutchModal" class="modal-overlay"><div class="modal-content"><div class="modal-header"><h3>Dutcher</h3><button class="close-modal" id="closeModalBtn">&times;</button></div>
+  <div><input type="number" id="dutchTotalStake" placeholder="Stake total R$" class="input-modern"></div>
+  <div><input type="number" id="dutchOdd1" placeholder="Odd 1" class="input-modern"></div>
+  <div><input type="number" id="dutchOdd2" placeholder="Odd 2" class="input-modern"></div>
+  <button id="calcDutchBtn" class="btn-cyan">Calcular</button>
+  <div class="calc-result"><div>Stake 1: <span id="dutchStake1">R$ 0</span></div><div>Stake 2: <span id="dutchStake2">R$ 0</span></div><div id="dutchProfit" style="color:#1CFF9E;"></div></div>
+</div></div>
+
+<div id="editBetModal" class="modal-overlay"><div class="modal-content"><div class="modal-header"><h3>Editar Aposta Pendente</h3><button class="close-modal" id="closeEditModalBtn">&times;</button></div>
+  <input type="hidden" id="editBetId">
+  <div><input type="text" id="editEvent" placeholder="Evento" class="input-modern" style="margin-bottom:10px;"></div>
+  <div><select id="editMarket" class="select-modern" style="margin-bottom:10px;"></select></div>
+  <div id="editExtraContainer" style="display: none;"><input type="text" id="editMarketSpec" class="input-modern" placeholder="Especificação (ex: Over 6.5)" style="margin-bottom:10px;"></div>
+  <div><select id="editStrategy" class="select-modern" style="margin-bottom:10px;"><option value="Própria">Própria</option><option value="Grupo VIP">Grupo VIP</option><option value="Bot Automático">Bot Automático</option><option value="Tipster Profissional">Tipster</option><option value="Value Betting">Value Betting</option></select></div>
+  <div><input type="number" id="editOdd" step="0.01" placeholder="Odd" class="input-modern" style="margin-bottom:10px;"></div>
+  <div><input type="number" id="editStake" step="0.01" placeholder="Stake R$" class="input-modern" style="margin-bottom:10px;"></div>
+  <div><input type="number" id="editProb" step="1" placeholder="% estimada (EV)" class="input-modern" style="margin-bottom:10px;"></div>
+  <button id="confirmEditBetBtn" class="btn-cyan">Salvar Alterações</button>
+</div></div>
+
+<script>
+  // ================= CONFIG MERCADOS ATUALIZADA =================
+  const enhancedMarkets = [
+    "Vitória Time 1", "Vitória Time 2", "Empate",
+    "Dupla Chance 1X", "Dupla Chance 12", "Dupla Chance X2",
+    "Over 1.5", "Over 2.5", "Under 2.5", "Under 1.5",
+    "Escanteios Over 8.5", "Escanteios Under 7.5", "Escanteio Under 8.5",
+    "Cartões", "Chutes", "Handicap Asiático"
+  ];
+  
+  let banks = []; let currentBankId = null; let sortColumn = 'date', sortDirection = 'desc'; let bankChart = null;
+  
+  function loadStorage() { const s = localStorage.getItem("probet_multi_banks"); if(s) { try{ banks = JSON.parse(s); if(!banks.length) throw new Error(); }catch(e){ initDefault(); } } else initDefault(); currentBankId = localStorage.getItem("probet_current_bank") || banks[0]?.id; if(currentBankId && !banks.find(b=>b.id==currentBankId)) currentBankId=banks[0]?.id; }
+  function initDefault(){ banks=[{id:"bank_1",name:"Banca Principal",initialBank:10000,bets:[{id:1001,sport:"Futebol",event:"Real Madrid x Bayern",market:"Over 2.5",strategy:"Grupo VIP",odd:1.95,stake:200,resolved:true,pnl:190,status:"green",prob:null,createdAt:1001},{id:1002,sport:"Basquete",event:"Lakers x Warriors",market:"Vitória Time 1",strategy:"Bot Automático",odd:2.10,stake:150,resolved:false,pnl:null,status:"pending",prob:60,createdAt:Date.now()-86400000},{id:1003,sport:"Tênis",event:"Djokovic x Alcaraz",market:"Vitória Time 1",strategy:"Própria",odd:1.85,stake:100,resolved:true,pnl:85,status:"green",prob:55,createdAt:Date.now()-172800000}]}]; saveBanks(); }
+  function saveBanks(){ localStorage.setItem("probet_multi_banks",JSON.stringify(banks)); localStorage.setItem("probet_current_bank",currentBankId); }
+  function getCurrentBank(){ return banks.find(b=>b.id==currentBankId); }
+  function getCurrentBets(){ return getCurrentBank()?.bets||[]; }
+  function setCurrentBets(bets){ let bank=getCurrentBank(); if(bank) bank.bets=bets; saveBanks(); }
+  function getCurrentInitialBank(){ return getCurrentBank()?.initialBank||10000; }
+  function setCurrentInitialBank(val){ let bank=getCurrentBank(); if(bank) bank.initialBank=val; saveBanks(); }
+  function getTotalProfit(bets){ return bets.reduce((acc,b)=>acc+(b.resolved&&b.pnl!==null?b.pnl:0),0); }
+  function getCurrentBankroll(){ let bank=getCurrentBank(); return bank.initialBank + getTotalProfit(bank.bets); }
+  
+  function updateMarketsBySport(sport){ 
+    let mSelect=document.getElementById("marketField"); 
+    mSelect.innerHTML='<option value="">Mercado</option>'; 
+    enhancedMarkets.forEach(m=>{let opt=document.createElement("option");opt.value=m;opt.textContent=m;mSelect.appendChild(opt);});
+  }
+  
+  function toggleExtraMarketField(){ 
+    let marketVal = document.getElementById("marketField").value;
+    let extraDiv = document.getElementById("extraMarketContainer");
+    if(marketVal === "Cartões" || marketVal === "Chutes") extraDiv.style.display = "block";
+    else extraDiv.style.display = "none";
+  }
+  
+  function refreshBankSelector(){ let sel=document.getElementById("bankSelector"); sel.innerHTML=""; banks.forEach(b=>{let opt=document.createElement("option");opt.value=b.id;opt.textContent=`${b.name} (R$ ${b.initialBank.toFixed(2)})`; if(b.id==currentBankId) opt.selected=true; sel.appendChild(opt);}); updatePendingBadge(); }
+  function updatePendingBadge(){ let pending=getCurrentBets().filter(b=>!b.resolved).length; let badgeSpan=document.getElementById("pendingNotifyBadge"); if(badgeSpan) badgeSpan.innerHTML=pending?`⚠️ ${pending} pendente(s)`:"✅ sem pendências"; }
+  function switchBank(id){ currentBankId=id; saveBanks(); refreshDashboard(); showToast(`Banco: ${getCurrentBank().name}`); }
+  function getBankrollHistory(){ let bets=[...getCurrentBets()].filter(b=>b.resolved).sort((a,b)=>a.createdAt-b.createdAt); let history=[{date:0,balance:getCurrentInitialBank()}]; let balance=getCurrentInitialBank(); for(let b of bets){ balance+=b.pnl; history.push({date:b.createdAt,balance}); } return history; }
+  function renderChart(){ let history=getBankrollHistory(); let labels=history.map(h=>new Date(h.date).toLocaleDateString()); let data=history.map(h=>h.balance); if(bankChart) bankChart.destroy(); let ctx=document.getElementById("bankChart").getContext("2d"); bankChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Saldo (R$)',data,borderColor:'#00D4FF',backgroundColor:'rgba(0,212,255,0.1)',tension:0.2,fill:true}]},options:{responsive:true,maintainAspectRatio:true}}); }
+  function getFilteredAndSorted(){ let bets=getCurrentBets(); let strategy=document.getElementById("strategyFilter").value, market=document.getElementById("marketFilter").value; let start=document.getElementById("startDateFilter").value, end=document.getElementById("endDateFilter").value; let filtered=bets.filter(b=>(strategy==="TODAS"||b.strategy===strategy)&&(market==="TODOS"||b.market===market)); if(start) filtered=filtered.filter(b=>b.createdAt>=new Date(start).getTime()); if(end) filtered=filtered.filter(b=>b.createdAt<=new Date(end).getTime()+86400000); filtered.sort((a,b)=>{ let aVal,bVal; if(sortColumn==='date'){aVal=a.createdAt;bVal=b.createdAt;} else if(sortColumn==='odd'){aVal=a.odd;bVal=b.odd;} else if(sortColumn==='stake'){aVal=a.stake;bVal=b.stake;} else if(sortColumn==='sport'){aVal=a.sport;bVal=b.sport;} else if(sortColumn==='event'){aVal=a.event;bVal=b.event;} else if(sortColumn==='market'){aVal=a.market;bVal=b.market;} else if(sortColumn==='strategy'){aVal=a.strategy;bVal=b.strategy;} else aVal=0,bVal=0; if(aVal<bVal) return sortDirection==='asc'?-1:1; if(aVal>bVal) return sortDirection==='asc'?1:-1; return 0; }); return filtered; }
+  function computeEV(odd,prob){ if(!prob||prob<=0) return null; return (odd*(prob/100)-1); }
+  function renderTable(){ let filtered=getFilteredAndSorted(); let tbody=document.getElementById("betsTableDynamic"); tbody.innerHTML=""; for(let bet of filtered){ let ev=computeEV(bet.odd,bet.prob); let evHtml=ev!==null?`<span style="color:${ev>0?'#1CFF9E':'#FF5C7A'}">${ev>0?'+':''}${(ev*100).toFixed(1)}%</span>`:'---'; let statusHtml=!bet.resolved?`<span class="badge-status pending-badge"><i class="fas fa-hourglass-half"></i> Pendente</span>`:(bet.pnl>0?`<span class="badge-status green-badge"><i class="fas fa-check-circle"></i> Green</span>`:`<span class="badge-status red-badge"><i class="fas fa-times-circle"></i> Red</span>`); let pnlDisplay=bet.resolved?(bet.pnl>=0?`+${bet.pnl.toFixed(2)}`:bet.pnl.toFixed(2)):"---"; let actions=`<div class="action-buttons">${!bet.resolved?`<button class="icon-btn icon-edit" data-id="${bet.id}"><i class="fas fa-edit"></i></button>`:''}<button class="icon-btn icon-win" data-id="${bet.id}" ${bet.resolved?'disabled':''}><i class="fas fa-check"></i></button><button class="icon-btn icon-loss" data-id="${bet.id}" ${bet.resolved?'disabled':''}><i class="fas fa-times"></i></button><button class="icon-btn icon-trash" data-id="${bet.id}"><i class="fas fa-trash-alt"></i></button></div>`; let row=`<tr><td>${new Date(bet.createdAt).toLocaleDateString()}</td><td>${escapeHtml(bet.sport)}</td><td>${escapeHtml(bet.event)}</td><td><span style="background:#202937;padding:4px 10px;border-radius:30px;">${escapeHtml(bet.market)}</span></td><td><span style="background:#1A2533;padding:4px 10px;border-radius:30px;">${escapeHtml(bet.strategy)}</span></td><td>${bet.odd.toFixed(2)}</td><td>${bet.stake.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</td><td>${evHtml}</td><td>${statusHtml}</td><td style="font-weight:700;">${pnlDisplay}</td><td>${actions}</td></tr>`; tbody.insertAdjacentHTML('beforeend',row); } updateFooterInfo(filtered); updatePendingBadge(); }
+  function updateFooterInfo(filtered){ let resolved=filtered.filter(b=>b.resolved); let profit=resolved.reduce((s,b)=>s+(b.pnl||0),0); let stakeTotal=resolved.reduce((s,b)=>s+b.stake,0); let roi=stakeTotal?((profit/stakeTotal)*100).toFixed(1):0; document.getElementById("totalInfoFooter").innerHTML=`${filtered.length} ops · ${resolved.length} resolvidas · ROI ${roi}%`; }
+  function resolveBet(id,type){ let bets=getCurrentBets(); let bet=bets.find(b=>b.id===id); if(!bet||bet.resolved) return; if(type==='win'){ let profit=(bet.stake*bet.odd)-bet.stake; bet.pnl=profit; bet.status='green'; showToast(`Green +${profit.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}`); } else { bet.pnl=-bet.stake; bet.status='red'; showToast(`Red -${bet.stake.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}`); } bet.resolved=true; setCurrentBets(bets); refreshDashboard(); }
+  function deleteBet(id){ if(confirm("Excluir?")){ let bets=getCurrentBets().filter(b=>b.id!==id); setCurrentBets(bets); refreshDashboard(); showToast("Excluída"); } }
+  function editBet(id){ let bet=getCurrentBets().find(b=>b.id===id); if(!bet||bet.resolved){ alert("Só é possível editar apostas pendentes"); return; } document.getElementById("editBetId").value=bet.id; document.getElementById("editEvent").value=bet.event; document.getElementById("editStrategy").value=bet.strategy; document.getElementById("editOdd").value=bet.odd; document.getElementById("editStake").value=bet.stake; document.getElementById("editProb").value=bet.prob||''; let isSpecial = bet.market.startsWith("Cartões") || bet.market.startsWith("Chutes"); let baseMarket = bet.market; let specPart = ""; if(isSpecial){ let sepIndex = bet.market.indexOf(":"); if(sepIndex !== -1){ baseMarket = bet.market.substring(0, sepIndex).trim(); specPart = bet.market.substring(sepIndex+1).trim(); } else { baseMarket = bet.market; specPart = ""; } } let marketSel=document.getElementById("editMarket"); marketSel.innerHTML=''; enhancedMarkets.forEach(m=>{let opt=document.createElement("option");opt.value=m;opt.textContent=m;if(baseMarket===m) opt.selected=true;marketSel.appendChild(opt);}); let extraDiv=document.getElementById("editExtraContainer"); let specInput=document.getElementById("editMarketSpec"); if(isSpecial){ extraDiv.style.display="block"; specInput.value=specPart; } else { extraDiv.style.display="none"; specInput.value=""; } document.getElementById("editBetModal").classList.add("active"); }
+  function confirmEdit(){ let id=parseInt(document.getElementById("editBetId").value); let bets=getCurrentBets(); let idx=bets.findIndex(b=>b.id===id); if(idx===-1) return; let baseMarket = document.getElementById("editMarket").value; let spec = document.getElementById("editMarketSpec").value.trim(); let finalMarket = baseMarket; if((baseMarket === "Cartões" || baseMarket === "Chutes") && spec !== "") finalMarket = `${baseMarket}: ${spec}`; else if((baseMarket === "Cartões" || baseMarket === "Chutes") && spec === ""){ alert("Por favor, informe a especificação para Cartões/Chutes (ex: Over 5.5)"); return; } bets[idx].event=document.getElementById("editEvent").value.trim(); bets[idx].market=finalMarket; bets[idx].strategy=document.getElementById("editStrategy").value; bets[idx].odd=parseFloat(document.getElementById("editOdd").value); bets[idx].stake=parseFloat(document.getElementById("editStake").value); let newProb=document.getElementById("editProb").value?parseFloat(document.getElementById("editProb").value):null; bets[idx].prob=(newProb>0&&newProb<=100)?newProb:null; setCurrentBets(bets); document.getElementById("editBetModal").classList.remove("active"); refreshDashboard(); showToast("Aposta editada"); }
+  function saveNewBet(){ let sport=document.getElementById("sportField").value, event=document.getElementById("eventField").value.trim(), marketBase=document.getElementById("marketField").value, strategy=document.getElementById("strategyField").value, odd=parseFloat(document.getElementById("oddField").value), stake=parseFloat(document.getElementById("stakeField").value), prob=document.getElementById("probField").value?parseFloat(document.getElementById("probField").value):null; if(!sport||!event||!marketBase||!strategy||isNaN(odd)||isNaN(stake)||odd<=1||stake<=0){ alert("Preencha todos os campos"); return; } let finalMarket = marketBase; if((marketBase === "Cartões" || marketBase === "Chutes")){ let spec = document.getElementById("marketSpecInput").value.trim(); if(spec === ""){ alert("Para Cartões ou Chutes, você precisa preencher a especificação (ex: Over 5.5)"); return; } finalMarket = `${marketBase}: ${spec}`; } let newBet={id:Date.now(), sport, event, market:finalMarket, strategy, odd, stake, resolved:false, pnl:null, status:"pending", prob:(prob>0&&prob<=100)?prob:null, createdAt:Date.now()}; let bets=getCurrentBets(); bets.unshift(newBet); setCurrentBets(bets); refreshDashboard(); showToast("Registrada"); document.getElementById("oddField").value=""; document.getElementById("stakeField").value=""; document.getElementById("probField").value=""; document.getElementById("marketSpecInput").value=""; toggleExtraMarketField(); }
+  function updateInitialBank(){ let newBank=parseFloat(document.getElementById("editBankInput").value); if(isNaN(newBank)||newBank<0){alert("Inválido");return;} setCurrentInitialBank(newBank); refreshDashboard(); showToast(`Banca: R$ ${newBank.toFixed(2)}`); document.getElementById("editBankInput").value=""; refreshBankSelector(); }
+  function exportBackup(){ let dataStr=JSON.stringify(banks,null,2); let blob=new Blob([dataStr],{type:"application/json"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`backup_bancas_${Date.now()}.json`; a.click(); URL.revokeObjectURL(a.href); showToast("Backup salvo"); }
+  function importBackup(file){ let reader=new FileReader(); reader.onload=e=>{ try{ let imported=JSON.parse(e.target.result); if(Array.isArray(imported)&&imported.length&&imported[0].bets!==undefined){ banks=imported; saveBanks(); if(!banks.find(b=>b.id===currentBankId)) currentBankId=banks[0]?.id; refreshDashboard(); showToast("Restauração completa!"); } else alert("Arquivo inválido"); }catch(err){ alert("Erro ao ler backup"); } }; reader.readAsText(file); }
+  function resetCurrentBank(){ if(confirm("Resetar a banca atual (apagar todas apostas e saldo 10k)?")){ let bank=getCurrentBank(); bank.bets=[]; bank.initialBank=10000; saveBanks(); refreshDashboard(); showToast("Resetado"); } }
+  function refreshDashboard(){ computeKPIs(); renderTable(); renderChart(); updateFiltersDynamic(); refreshBankSelector(); updatePendingBadge(); }
+  function computeKPIs(){ let bets=getCurrentBets(); let bankroll=getCurrentBankroll(); let profit=getTotalProfit(bets); let resolved=bets.filter(b=>b.resolved); let totalStaked=resolved.reduce((s,b)=>s+b.stake,0); let greenCount=resolved.filter(b=>b.pnl>0).length; let roi=totalStaked>0?(profit/totalStaked)*100:0; let winRate=resolved.length>0?(greenCount/resolved.length)*100:0; document.getElementById("kpiBalance").innerHTML=bankroll.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); document.getElementById("kpiProfit").innerHTML=profit.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); document.getElementById("kpiProfit").style.color=profit>=0?"#1CFF9E":"#FF5C7A"; document.getElementById("kpiROI").innerHTML=roi.toFixed(2)+"%"; document.getElementById("kpiWinrate").innerHTML=winRate.toFixed(1)+"%"; }
+  function updateFiltersDynamic(){ let bets=getCurrentBets(); let strategies=[...new Set(bets.map(b=>b.strategy))]; let markets=[...new Set(bets.map(b=>b.market))]; let sFilter=document.getElementById("strategyFilter"); sFilter.innerHTML='<option value="TODAS">Todas Estratégias</option>'; strategies.forEach(s=>sFilter.innerHTML+=`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`); let mFilter=document.getElementById("marketFilter"); mFilter.innerHTML='<option value="TODOS">Todos Mercados</option>'; markets.forEach(m=>mFilter.innerHTML+=`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`); }
+  function calcStake(){ let percent=parseFloat(document.getElementById("stakePercent").value); let bank=getCurrentBankroll(); if(!isNaN(percent)&&percent>0){ let ideal=bank*(percent/100); document.getElementById("stakeResult").innerHTML=ideal.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); document.getElementById("stakeDetail").innerHTML=`${percent}% da banca (${bank.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})})`; } else document.getElementById("stakeResult").innerHTML="R$ 0,00"; }
+  function calcUnidade(){ let val=parseFloat(document.getElementById("unidadeValue").value), qtd=parseFloat(document.getElementById("unidadeQtde").value); if(isNaN(val)||isNaN(qtd)||val<=0||qtd<=0) alert("Inválido"); else document.getElementById("unidadeResult").innerHTML=(val*qtd).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+  function calcDutching(){ let total=parseFloat(document.getElementById("dutchTotalStake").value), odd1=parseFloat(document.getElementById("dutchOdd1").value), odd2=parseFloat(document.getElementById("dutchOdd2").value); if(isNaN(total)||isNaN(odd1)||isNaN(odd2)||odd1<=1||odd2<=1||total<=0) alert("Preencha odds >1"); else{ let stake1=(total/odd1)/((1/odd1)+(1/odd2)); let stake2=total-stake1; let profit=Math.min(stake1*(odd1-1)-stake2,stake2*(odd2-1)-stake1); document.getElementById("dutchStake1").innerHTML=stake1.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); document.getElementById("dutchStake2").innerHTML=stake2.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); document.getElementById("dutchProfit").innerHTML=`Lucro garantido: ${profit.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}`; } }
+  function escapeHtml(s){ return String(s).replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+  function showToast(msg){ let t=document.createElement('div'); t.className='toast-notify'; t.innerHTML=`<i class="fas fa-check-circle"></i> ${msg}`; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+
+  document.addEventListener("click", e=>{ let btn=e.target.closest(".icon-win, .icon-loss, .icon-trash, .icon-edit"); if(btn){ let id=parseInt(btn.dataset.id); if(btn.classList.contains("icon-win")) resolveBet(id,"win"); else if(btn.classList.contains("icon-loss")) resolveBet(id,"loss"); else if(btn.classList.contains("icon-trash")) deleteBet(id); else if(btn.classList.contains("icon-edit")) editBet(id); } });
+  document.querySelectorAll("#sortableTable th").forEach(th=>{ th.addEventListener("click",()=>{ let sort=th.dataset.sort; if(sort){ if(sortColumn===sort) sortDirection=sortDirection==='asc'?'desc':'asc'; else{ sortColumn=sort; sortDirection='asc'; } renderTable(); } }); });
+  document.getElementById("saveBetAction").addEventListener("click",saveNewBet);
+  document.getElementById("updateBankBtn").addEventListener("click",updateInitialBank);
+  document.getElementById("exportDataBtn").addEventListener("click",()=>{ let filtered=getFilteredAndSorted(); if(!filtered.length){alert("Sem dados");return;} let csv=[["Data","Esporte","Evento","Mercado","Estratégia","Odd","Stake","EV%","Resultado"]]; filtered.forEach(b=>{ let ev=computeEV(b.odd,b.prob); csv.push([new Date(b.createdAt).toLocaleDateString(),b.sport,b.event,b.market,b.strategy,b.odd,b.stake,ev!==null?(ev*100).toFixed(1):"",b.resolved?(b.pnl>0?`+${b.pnl}`:b.pnl):"Pendente"]); }); let blob=new Blob(["\uFEFF"+csv.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n")],{type:"text/csv"}); let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`apostas_${Date.now()}.csv`; a.click(); URL.revokeObjectURL(a.href); showToast("CSV exportado"); });
+  document.getElementById("resetAllBtn").addEventListener("click",resetCurrentBank);
+  document.getElementById("openDutchModalBtn").addEventListener("click",()=>document.getElementById("dutchModal").classList.add("active"));
+  document.getElementById("closeModalBtn").addEventListener("click",()=>document.getElementById("dutchModal").classList.remove("active"));
+  document.getElementById("calcDutchBtn").addEventListener("click",calcDutching);
+  document.getElementById("calcStakeBtn").addEventListener("click",calcStake);
+  document.getElementById("calcUnidadeBtn").addEventListener("click",calcUnidade);
+  document.getElementById("bankSelector").addEventListener("change",e=>switchBank(e.target.value));
+  document.getElementById("addNewBankBtn").addEventListener("click",()=>{ let name=prompt("Nome da banca","Nova"); if(name){ let init=parseFloat(prompt("Saldo inicial R$","5000")); if(isNaN(init)) init=5000; banks.push({id:"bank_"+Date.now(),name,initialBank:init,bets:[]}); saveBanks(); refreshDashboard(); showToast(`Banca ${name} criada`); } });
+  document.getElementById("backupExportBtn").addEventListener("click",exportBackup);
+  document.getElementById("backupImportBtn").addEventListener("click",()=>document.getElementById("importFileInput").click());
+  document.getElementById("importFileInput").addEventListener("change",e=>{if(e.target.files.length) importBackup(e.target.files[0]);});
+  document.getElementById("strategyFilter").addEventListener("change",()=>renderTable());
+  document.getElementById("marketFilter").addEventListener("change",()=>renderTable());
+  document.getElementById("startDateFilter").addEventListener("change",()=>renderTable());
+  document.getElementById("endDateFilter").addEventListener("change",()=>renderTable());
+  document.getElementById("clearDateFilter").addEventListener("click",()=>{document.getElementById("startDateFilter").value="";document.getElementById("endDateFilter").value="";renderTable();});
+  document.getElementById("sportField").addEventListener("change",e=>updateMarketsBySport(e.target.value));
+  document.getElementById("marketField").addEventListener("change",toggleExtraMarketField);
+  document.getElementById("closeEditModalBtn").addEventListener("click",()=>document.getElementById("editBetModal").classList.remove("active"));
+  document.getElementById("confirmEditBetBtn").addEventListener("click",confirmEdit);
+  document.getElementById("editMarket").addEventListener("change",function(){ let val=this.value; let extraDiv=document.getElementById("editExtraContainer"); if(val==="Cartões"||val==="Chutes") extraDiv.style.display="block"; else extraDiv.style.display="none"; });
+  document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));btn.classList.add("active");document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");}));
+  loadStorage(); updateMarketsBySport("Futebol"); toggleExtraMarketField(); refreshDashboard();
+</script>
+</body>
+</html>
